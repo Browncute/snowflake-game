@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>玩转雪花片3 - 数学挑战游戏</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #2b6e9e 0%, #1e4a6e 100%);
+            font-family: 'Segoe UI', 'Comic Neue', 'Chalkboard SE', 'Poppins', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 0 0 10px 0;
+            font-size: 2.4rem;
+            color: #FFE484;
+            text-shadow: 4px 4px 0 #c57f1e;
+            letter-spacing: 2px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #FFEFB9;
+            margin-bottom: 30px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .levels-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 320px;
+            background: rgba(255, 248, 225, 0.95);
+            border-radius: 68px 68px 56px 56px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3), inset 0 1px 4px rgba(255, 255, 200, 0.8);
+            overflow: hidden;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+        }
+
+        .card-header {
+            background: #FFC107;
+            padding: 18px 10px;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #3b2a1f;
+            border-bottom: 5px solid #ff9315;
+        }
+
+        .card-body {
+            padding: 20px 18px 25px;
+        }
+
+        .rule-text {
+            background: #E9F0F5;
+            padding: 10px 12px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #1f4a6e;
+            font-weight: bold;
+            box-shadow: inset 0 1px 3px #0001, 0 2px 3px white;
+        }
+
+        .snow-area {
+            background: #fef2df;
+            border-radius: 48px;
+            padding: 16px 12px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 0 2px #fff8, 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .level1-sides {
+            display: flex;
+            gap: 15px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .dash-box {
+            flex: 1;
+            background: #FEF7E6;
+            border: 3px dashed #F5A623;
+            border-radius: 48px;
+            padding: 15px 10px;
+            text-align: center;
+        }
+        .dash-box h4 {
+            margin: 0 0 10px 0;
+            color: #af6d1a;
+            font-size: 1rem;
+        }
+        .snow-count {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .snow-count span {
+            background: white;
+            padding: 8px 18px;
+            border-radius: 60px;
+            display: inline-block;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .ctrl-btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 12px;
+        }
+        .btn-dec, .btn-inc {
+            background: #ffd966;
+            border: none;
+            font-size: 1.8rem;
+            font-weight: bold;
+            width: 48px;
+            height: 48px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b97f10;
+            transition: 0.05s linear;
+            color: #4a2b0c;
+        }
+        .btn-dec:active, .btn-inc:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b97f10;
+        }
+        button:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .slots-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .slot-card {
+            flex: 1;
+            min-width: 90px;
+            background: #FFF3E0;
+            border-radius: 36px;
+            padding: 12px 8px;
+            text-align: center;
+            border: 2px solid #FFD966;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .slot-label {
+            font-size: 0.8rem;
+            background: #ffde9c;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .slot-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 8px 0;
+            background: white;
+            border-radius: 40px;
+            display: inline-block;
+            min-width: 70px;
+            padding: 5px 0;
+        }
+        .slot-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 8px;
+        }
+        .slot-buttons button {
+            width: 38px;
+            height: 38px;
+            font-size: 1.4rem;
+        }
+
+        .stats {
+            background: #fff1d2;
+            border-radius: 40px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0 12px;
+            font-weight: bold;
+        }
+        .score, .timer {
+            background: #2c5a7a;
+            color: white;
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+        }
+        .timer {
+            background: #bd7f37;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .btn-primary {
+            background: #f3a712;
+            border: none;
+            font-weight: bold;
+            padding: 10px 22px;
+            border-radius: 60px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #8b5a2b;
+            transition: 0.05s linear;
+            color: #2d2b1f;
+        }
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #8b5a2b;
+        }
+        .btn-reset {
+            background: #84b0c7;
+            box-shadow: 0 4px 0 #4d6e85;
+            color: #1f3b48;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #FFE5B4;
+            font-size: 0.8rem;
+        }
+        @media (max-width: 1000px) {
+            .card { min-width: 280px; }
+            .slot-card { min-width: 70px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>❄️ 玩转雪花片3 ❄️</h1>
+    <div class="sub">⚡ 快速补全雪花片，让总数变成10！ ⚡</div>
+    <div class="levels-row" id="levelsRoot"></div>
+    <footer>点击 ➕/➖ 调整空白区雪花片 → 按“✓ 完成挑战” 刷新新题目，1分钟内比谁次数多！</footer>
+</div>
+
+<script>
+    // 统一显示方式: 一片雪花 + 数字
+    function formatSnowflake(count) {
+        return `❄️ ${count}`;
+    }
+
+    class SnowflakeGame {
+        constructor(levelId, levelType, containerElement) {
+            this.levelId = levelId;
+            this.levelType = levelType;   // 'first', 'second', 'third'
+            this.container = containerElement;
+            this.timer = null;
+            this.timeLeft = 60;
+            this.completeCount = 0;
+            this.isActive = false;
+            this.isGameOver = false;
+            
+            // 数据模型
+            // 第一关
+            this.leftTeacherValue = 0;
+            this.rightStudentValue = 0;
+            
+            // 第二关（3个槽位，固定索引0,1为老师，2为学生）
+            // 第三关（4个槽位，固定索引0,1,2为老师，3为学生）
+            this.teacherValues = [];   // 存放老师区域的值
+            this.studentValue = 0;
+            this.maxStudentLimit = 0;   // 学生最多可放的数量 (10 - 老师总和)
+            
+            this.elements = {};
+            this.buildUI();
+            this.initNewRound();
+            this.bindEvents();
+        }
+
+        buildUI() {
+            const ruleTexts = {
+                1:'老师在左边摆雪花片(1-9)，你在右边摆够总数10个',
+                2:'老师在左侧两个区域摆雪花片(1-9)，你在最右侧区域补全=10个',
+                3:'老师在左侧三个区域摆雪花片(1-9)，你在最右侧区域补全=10个'
+            };
+            let html = `
+                <div class="card">
+                    <div class="card-header">🎯 挑战第${this.levelId}关 🎯</div>
+                    <div class="card-body">
+                        <div class="rule-text">📜 ${ruleTexts[this.levelId]}</div>
+                        <div id="lv${this.levelId}_gameArea" class="snow-area"></div>
+                        <div class="stats">
+                            <span class="score">🏆 完成次数: <span id="lv${this.levelId}_score">0</span></span>
+                            <span class="timer">⏱️ 剩余: <span id="lv${this.levelId}_timer">60</span>秒</span>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-primary" id="lv${this.levelId}_startBtn">🚀 开始挑战</button>
+                            <button class="btn-primary btn-reset" id="lv${this.levelId}_resetBtn">🔄 重置关卡</button>
+                        </div>
+                        <div class="action-buttons" style="margin-top:8px">
+                            <button class="btn-primary" id="lv${this.levelId}_completeBtn">✅ 完成挑战 (补全到10)</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            this.container.innerHTML = html;
+            this.elements.scoreSpan = document.getElementById(`lv${this.levelId}_score`);
+            this.elements.timerSpan = document.getElementById(`lv${this.levelId}_timer`);
+            this.elements.startBtn = document.getElementById(`lv${this.levelId}_startBtn`);
+            this.elements.resetBtn = document.getElementById(`lv${this.levelId}_resetBtn`);
+            this.elements.completeBtn = document.getElementById(`lv${this.levelId}_completeBtn`);
+            this.elements.gameArea = document.getElementById(`lv${this.levelId}_gameArea`);
+        }
+
+        renderGameArea() {
+            if (this.levelType === 'first') {
+                this.renderFirstLevel();
+            } else if (this.levelType === 'second') {
+                this.renderSecondLevel();
+            } else if (this.levelType === 'third') {
+                this.renderThirdLevel();
+            }
+        }
+
+        // 第一关: 左右布局，统一显示 ❄️ 数字
+        renderFirstLevel() {
+            // 限制学生值不超过可允许的最大值
+            const maxAllowed = 10 - this.leftTeacherValue;
+            if (this.rightStudentValue > maxAllowed) this.rightStudentValue = maxAllowed;
+            if (this.rightStudentValue < 0) this.rightStudentValue = 0;
+            
+            const html = `
+                <div class="level1-sides">
+                    <div class="dash-box" style="border-color:#4c9fcf;">
+                        <h4>👩‍🏫 老师摆放区</h4>
+                        <div class="snow-count"><span>${formatSnowflake(this.leftTeacherValue)}</span></div>
+                    </div>
+                    <div class="dash-box" style="border-color:#f5a342;">
+                        <h4>🧒 你的摆放区</h4>
+                        <div class="snow-count"><span>${formatSnowflake(this.rightStudentValue)}</span></div>
+                        <div class="ctrl-btn-group">
+                            <button class="btn-dec" id="lv${this.levelId}_rightDec" ${!this.isActive || this.isGameOver ? 'disabled' : ''}>-</button>
+                            <button class="btn-inc" id="lv${this.levelId}_rightInc" ${!this.isActive || this.isGameOver ? 'disabled' : ''}>+</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            this.elements.gameArea.innerHTML = html;
+            if (this.isActive && !this.isGameOver) {
+                const decBtn = document.getElementById(`lv${this.levelId}_rightDec`);
+                const incBtn = document.getElementById(`lv${this.levelId}_rightInc`);
+                if (decBtn) decBtn.onclick = () => this.changeFirstStudent(-1);
+                if (incBtn) incBtn.onclick = () => this.changeFirstStudent(1);
+            }
+        }
+
+        changeFirstStudent(delta) {
+            if (!this.isActive || this.isGameOver) return;
+            let newVal = this.rightStudentValue + delta;
+            const limit = 10 - this.leftTeacherValue;
+            if (newVal < 0) newVal = 0;
+            if (newVal > limit) newVal = limit;
+            if (this.rightStudentValue !== newVal) {
+                this.rightStudentValue = newVal;
+                this.renderGameArea();
+            }
+        }
+
+        // 第二关: 3个槽位, 固定索引0,1为老师, 索引2为学生
+        renderSecondLevel() {
+            // teacherValues 长度为3, 索引0,1有效; 索引2忽略
+            const teacherLeft = this.teacherValues[0] || 0;
+            const teacherMid = this.teacherValues[1] || 0;
+            const studentVal = this.studentValue;
+            const html = `
+                <div class="slots-grid">
+                    <div class="slot-card">
+                        <div class="slot-label">👩‍🏫 老师摆放</div>
+                        <div class="slot-number">${formatSnowflake(teacherLeft)}</div>
+                    </div>
+                    <div class="slot-card">
+                        <div class="slot-label">👩‍🏫 老师摆放</div>
+                        <div class="slot-number">${formatSnowflake(teacherMid)}</div>
+                    </div>
+                    <div class="slot-card">
+                        <div class="slot-label">🧒 你的区域</div>
+                        <div class="slot-number">${formatSnowflake(studentVal)}</div>
+                        <div class="slot-buttons">
+                            <button class="btn-dec" id="lv${this.levelId}_studentDec" ${!this.isActive || this.isGameOver ? 'disabled' : ''}>-</button>
+                            <button class="btn-inc" id="lv${this.levelId}_studentInc" ${!this.isActive || this.isGameOver ? 'disabled' : ''}>+</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            this.elements.gameArea.innerHTML = html;
+            if (this.isActive && !this.isGameOver) {
+                const decBtn = document.getElementById(`lv${this.levelId}_studentDec`);
+                const incBtn = document.getElementById(`lv${this.levelId}_studentInc`);
+                if (decBtn) decBtn.onclick = () => this.changeStudentValue(-1);
+                if (incBtn) incBtn.onclick = () => this.changeStudentValue(1);
+            }
+        }
+
+        // 第三关: 4个槽位, 固定索引0,1,2为老师, 索引3为学生
+        renderThirdLevel() {
+            const teacher0 = this.teacherValues[0] || 0;
+            const teacher1 = this.teacherValues[1] || 0;
+            const teacher2 = this.teacherValues[2] || 0;
+            const studentVal = this.studentValue;
+            const html = `
+                <div class="slots-grid">
+                    <div class="slot-card">
+                        <div class="slot-label">👩‍🏫 老师摆放</div>
+                        <div class="slot-number">${formatSnowflake(teacher0)}</div>
+                    </div>
+                    <div class="slot-card">
+                        <div class="slot-label">👩‍🏫 老师摆放</div>
+                        <div class="slot-number">${formatSnowflake(teacher1)}</div>
+                    </div>
+                    <div class="slot-card">
+                        <div class="slot-label">👩‍🏫 老师摆放</div>
+                        <div class="slot-number">${formatSnowflake(teacher2)}</div>
+                    </div>
+                    <div class="slot-card">
+                        <div class="slot-label">🧒 你的区域</div>
+                        <div class="slot-number">${formatSnowflake(studentVal)}</div>
+                        <div class="slot-buttons">
+                            <button class="btn-dec" id="lv${this.levelId}_studentDec" ${!this.isActive || this.isGameOver ? 'disabled' : ''}>-</button>
+                            <button class="btn-inc" id="lv${this.levelId}_studentInc" ${!this.isActive || this.isGameOver ? 'disabled' : ''}>+</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            this.elements.gameArea.innerHTML = html;
+            if (this.isActive && !this.isGameOver) {
+                const decBtn = document.getElementById(`lv${this.levelId}_studentDec`);
+                const incBtn = document.getElementById(`lv${this.levelId}_studentInc`);
+                if (decBtn) decBtn.onclick = () => this.changeStudentValue(-1);
+                if (incBtn) incBtn.onclick = () => this.changeStudentValue(1);
+            }
+        }
+
+        // 修改学生数值 (第二、三关通用)
+        changeStudentValue(delta) {
+            if (!this.isActive || this.isGameOver) return;
+            let newVal = this.studentValue + delta;
+            if (newVal < 0) newVal = 0;
+            if (newVal > this.maxStudentLimit) newVal = this.maxStudentLimit;
+            if (this.studentValue !== newVal) {
+                this.studentValue = newVal;
+                this.renderGameArea();
+            }
+        }
+
+        // 随机生成新题目（重置题目且重置学生值为0）
+        initNewRound(resetStudent = true) {
+            if (this.levelType === 'first') {
+                // 老师左边 1-9
+                this.leftTeacherValue = Math.floor(Math.random() * 9) + 1;
+                if (resetStudent) this.rightStudentValue = 0;
+                else this.rightStudentValue = Math.min(this.rightStudentValue, 10 - this.leftTeacherValue);
+                if (this.rightStudentValue < 0) this.rightStudentValue = 0;
+            } 
+            else if (this.levelType === 'second') {
+                // 三个槽位，老师占索引0和1，学生占索引2
+                // 生成老师区域的两个随机数，总和不超过9（至少留1给学生）
+                let teacherSum = 0;
+                let t1 = 0, t2 = 0;
+                // 随机产生两个1-9的数，但总和 ≤ 9
+                let maxFirst = 8; // 至少留1给第二个老师和学生
+                t1 = Math.floor(Math.random() * maxFirst) + 1;
+                let remainForSecond = 9 - t1;
+                if (remainForSecond < 1) remainForSecond = 1;
+                t2 = Math.floor(Math.random() * remainForSecond) + 1;
+                teacherSum = t1 + t2;
+                if (teacherSum > 9) {
+                    // 修正，不过上述逻辑已经保证<=9
+                    if (t1 > 1 && teacherSum > 9) t1--;
+                    teacherSum = t1 + t2;
+                }
+                this.teacherValues = [t1, t2, 0]; // 索引2占位，无用
+                this.maxStudentLimit = 10 - teacherSum;
+                if (this.maxStudentLimit < 0) this.maxStudentLimit = 0;
+                if (resetStudent) this.studentValue = 0;
+                else this.studentValue = Math.min(this.studentValue, this.maxStudentLimit);
+                if (this.studentValue < 0) this.studentValue = 0;
+            } 
+            else if (this.levelType === 'third') {
+                // 四个槽位，老师占索引0,1,2 ，学生占索引3
+                // 生成三个老师的随机数，总和不超过9
+                let t1 = 0, t2 = 0, t3 = 0;
+                let sum = 0;
+                // 确保每个老师至少有1片，总和最大9
+                // 随机分配
+                let remaining = 9;
+                t1 = Math.floor(Math.random() * (remaining - 2)) + 1; // 至少留2给后面两个老师
+                remaining -= t1;
+                t2 = Math.floor(Math.random() * (remaining - 1)) + 1;
+                remaining -= t2;
+                t3 = remaining;
+                if (t3 < 1) { // 调整
+                    t3 = 1;
+                    if (t2 > 1) t2--;
+                    else if (t1 > 1) t1--;
+                }
+                sum = t1 + t2 + t3;
+                if (sum > 9) {
+                    if (t1 > 1) t1--;
+                    else if (t2 > 1) t2--;
+                    else if (t3 > 1) t3--;
+                    sum = t1 + t2 + t3;
+                }
+                this.teacherValues = [t1, t2, t3, 0];
+                this.maxStudentLimit = 10 - sum;
+                if (this.maxStudentLimit < 0) this.maxStudentLimit = 0;
+                if (resetStudent) this.studentValue = 0;
+                else this.studentValue = Math.min(this.studentValue, this.maxStudentLimit);
+                if (this.studentValue < 0) this.studentValue = 0;
+            }
+            this.renderGameArea();
+        }
+
+        // 检查当前是否总和等于10
+        isTotalTen() {
+            if (this.levelType === 'first') {
+                return (this.leftTeacherValue + this.rightStudentValue) === 10;
+            } else if (this.levelType === 'second') {
+                const teacherSum = this.teacherValues[0] + this.teacherValues[1];
+                return (teacherSum + this.studentValue) === 10;
+            } else {
+                const teacherSum = this.teacherValues[0] + this.teacherValues[1] + this.teacherValues[2];
+                return (teacherSum + this.studentValue) === 10;
+            }
+        }
+        
+        completeChallenge() {
+            if (!this.isActive || this.isGameOver) return;
+            if (this.isTotalTen()) {
+                this.completeCount++;
+                this.elements.scoreSpan.innerText = this.completeCount;
+                // 刷新题目，重置学生值为0，老师值重新随机
+                this.initNewRound(true);
+                this.renderGameArea();
+            }
+        }
+
+        startTimer() {
+            if (this.timer) clearInterval(this.timer);
+            this.timeLeft = 60;
+            this.isActive = true;
+            this.isGameOver = false;
+            this.elements.timerSpan.innerText = this.timeLeft;
+            this.elements.startBtn.disabled = true;
+            this.elements.resetBtn.disabled = false;
+            this.elements.completeBtn.disabled = false;
+            this.initNewRound(true);
+            this.timer = setInterval(() => {
+                if (this.timeLeft <= 1) {
+                    clearInterval(this.timer);
+                    this.timer = null;
+                    this.isActive = false;
+                    this.isGameOver = true;
+                    this.elements.timerSpan.innerText = "0";
+                    this.elements.startBtn.disabled = false;
+                    this.elements.completeBtn.disabled = true;
+                    this.renderGameArea(); // 刷新使加减按钮禁用
+                } else {
+                    this.timeLeft--;
+                    this.elements.timerSpan.innerText = this.timeLeft;
+                }
+            }, 1000);
+        }
+        
+        resetGame() {
+            if (this.timer) {
+                clearInterval(this.timer);
+                this.timer = null;
+            }
+            this.isActive = false;
+            this.isGameOver = false;
+            this.completeCount = 0;
+            this.timeLeft = 60;
+            this.elements.scoreSpan.innerText = "0";
+            this.elements.timerSpan.innerText = "60";
+            this.elements.startBtn.disabled = false;
+            this.elements.completeBtn.disabled = false;
+            this.initNewRound(true);
+            this.renderGameArea();
+        }
+
+        bindEvents() {
+            this.elements.startBtn.onclick = () => {
+                if (this.isActive && !this.isGameOver) return;
+                if (this.timer) clearInterval(this.timer);
+                this.resetGame();
+                this.startTimer();
+            };
+            this.elements.resetBtn.onclick = () => {
+                if (this.timer) clearInterval(this.timer);
+                this.resetGame();
+            };
+            this.elements.completeBtn.onclick = () => this.completeChallenge();
+        }
+    }
+
+    // 初始化三个关卡
+    const levelsContainer = document.getElementById('levelsRoot');
+    const level1Div = document.createElement('div');
+    const level2Div = document.createElement('div');
+    const level3Div = document.createElement('div');
+    levelsContainer.appendChild(level1Div);
+    levelsContainer.appendChild(level2Div);
+    levelsContainer.appendChild(level3Div);
+    
+    const game1 = new SnowflakeGame(1, 'first', level1Div);
+    const game2 = new SnowflakeGame(2, 'second', level2Div);
+    const game3 = new SnowflakeGame(3, 'third', level3Div);
+    
+    game1.initNewRound(true);
+    game2.initNewRound(true);
+    game3.initNewRound(true);
+    game1.renderGameArea();
+    game2.renderGameArea();
+    game3.renderGameArea();
+</script>
+</body>
+</html>
